@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.vite/
+*.log
+desktop.ini
+Screenshot *.png
+Gemini_Generated_Gif_*.gif
+/assets/
