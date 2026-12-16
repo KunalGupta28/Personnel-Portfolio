@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIsLensClone, useSharedLensState } from "../context/LensContext";
 
-type NavigationProps = { onFuturePage: (name: string) => void };
+type NavigationProps = { onFuturePage?: (name: string) => void };
 
 const links = [
   { label: "About", href: "#about" },
   { label: "Work", href: "#work" },
   { label: "Skills", href: "#skills" },
-  { label: "Roles", future: true },
+  { label: "Roles", href: "#roles" },
   { label: "Experience", href: "#experience" },
-  { label: "CV", future: true },
+  { label: "CV", href: "#cv" },
   { label: "Contact", href: "#contact" },
 ];
 
-export function Navigation({ onFuturePage }: NavigationProps) {
+export function Navigation(_props: NavigationProps) {
   const isClone = useIsLensClone();
   const {
     scrolled,
@@ -50,7 +50,7 @@ export function Navigation({ onFuturePage }: NavigationProps) {
 
   useEffect(() => {
     if (isClone) return;
-    const ids = ["about", "work", "skills", "experience", "contact"];
+    const ids = ["about", "work", "skills", "roles", "experience", "cv", "contact"];
     const targets = ids
       .map((id) => document.getElementById(id))
       .filter((node): node is HTMLElement => Boolean(node));
@@ -79,9 +79,8 @@ export function Navigation({ onFuturePage }: NavigationProps) {
     return () => window.removeEventListener("resize", onResize);
   }, [currentTarget, updateIndicator]);
 
-  const choose = (label: string, future?: boolean) => {
+  const choose = () => {
     setOpen(false);
-    if (future) onFuturePage(label);
   };
 
   return (
@@ -99,26 +98,7 @@ export function Navigation({ onFuturePage }: NavigationProps) {
           onMouseLeave={() => setHoveredLabel(null)}
         >
           {links.map((link) => {
-            const isActive = !link.future && active === link.href?.slice(1);
-            if (link.future) {
-              return (
-                <button
-                  type="button"
-                  key={link.label}
-                  ref={(node) => {
-                    itemRefs.current[link.label] = node;
-                  }}
-                  className={`nav-link${hoveredLabel === link.label ? " is-hovered" : ""}`}
-                  onMouseEnter={() => setHoveredLabel(link.label)}
-                  onFocus={() => setHoveredLabel(link.label)}
-                  onBlur={() => setHoveredLabel(null)}
-                  onClick={() => choose(link.label, true)}
-                >
-                  {link.label}
-                </button>
-              );
-            }
-
+            const isActive = active === link.href.slice(1);
             return (
               <a
                 key={link.label}
@@ -130,7 +110,7 @@ export function Navigation({ onFuturePage }: NavigationProps) {
                 onMouseEnter={() => setHoveredLabel(link.label)}
                 onFocus={() => setHoveredLabel(link.label)}
                 onBlur={() => setHoveredLabel(null)}
-                onClick={() => choose(link.label)}
+                onClick={choose}
               >
                 {link.label}
               </a>
@@ -171,29 +151,17 @@ export function Navigation({ onFuturePage }: NavigationProps) {
         aria-label="Mobile navigation"
         inert={!open}
       >
-        {links.map((link, index) =>
-          link.future ? (
-            <button
-              type="button"
-              key={link.label}
-              style={{ "--nav-delay": `${index * 35}ms` } as React.CSSProperties}
-              onClick={() => choose(link.label, true)}
-            >
-              <span>{link.label}</span>
-              <span className="mobile-arrow">↗</span>
-            </button>
-          ) : (
-            <a
-              key={link.label}
-              href={link.href}
-              style={{ "--nav-delay": `${index * 35}ms` } as React.CSSProperties}
-              onClick={() => choose(link.label)}
-            >
-              <span>{link.label}</span>
-              <span className="mobile-arrow">↗</span>
-            </a>
-          ),
-        )}
+        {links.map((link, index) => (
+          <a
+            key={link.label}
+            href={link.href}
+            style={{ "--nav-delay": `${index * 35}ms` } as React.CSSProperties}
+            onClick={choose}
+          >
+            <span>{link.label}</span>
+            <span className="mobile-arrow">↗</span>
+          </a>
+        ))}
         <div className="mobile-availability">
           <span className="availability-dot" aria-hidden="true" />
           Available for AI / ML opportunities

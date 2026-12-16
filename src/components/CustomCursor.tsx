@@ -60,6 +60,7 @@ export function CustomCursor({ renderNav, renderHero }: CustomCursorProps) {
     let hasPointer = false;
     let lastX = -200;
     let lastY = -200;
+    let lastTarget: EventTarget | null = null;
     let lastMagnetic: HTMLElement | null = null;
     let lastClonedMagnetic: HTMLElement | null = null;
 
@@ -68,11 +69,22 @@ export function CustomCursor({ renderNav, renderHero }: CustomCursorProps) {
     };
     syncWidth();
 
+    const isInsideHeader = (target: EventTarget | null, clientY: number) => {
+      if (target instanceof Element && target.closest("header, .site-header")) return true;
+      const header = document.querySelector<HTMLElement>(".site-header");
+      if (!header) return false;
+      return clientY <= header.getBoundingClientRect().bottom;
+    };
+
+    const isInsideInteractive = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return false;
+      return Boolean(target.closest("a, button, [role='button'], .portrait-float-pill, .scroll-cue"));
+    };
+
     const isInsideLandingHero = (clientY: number) => {
       const hero = document.querySelector<HTMLElement>("main > .hero");
       if (!hero) return false;
       const rect = hero.getBoundingClientRect();
-      // Active only while hovering over the landing hero (or sticky header while hero is in view)
       return rect.bottom > 80 && clientY <= rect.bottom;
     };
 
@@ -101,7 +113,10 @@ export function CustomCursor({ renderNav, renderHero }: CustomCursorProps) {
       frame = 0;
       if (!hasPointer) return;
 
-      const activeOnLanding = isInsideLandingHero(lastY);
+      const activeOnLanding =
+        isInsideLandingHero(lastY) &&
+        !isInsideHeader(lastTarget, lastY) &&
+        !isInsideInteractive(lastTarget);
       setVisibility(activeOnLanding);
       if (!activeOnLanding) {
         clearMagnetic();
@@ -128,22 +143,13 @@ export function CustomCursor({ renderNav, renderHero }: CustomCursorProps) {
 
       lastX = event.clientX;
       lastY = event.clientY;
+      lastTarget = event.target;
       hasPointer = true;
 
-      const onHero = isInsideLandingHero(lastY);
-      if (!onHero) {
-        setVisibility(false);
-        clearMagnetic();
-        return;
-      }
-
-      scheduleRender();
-
       const rawTarget = event.target as HTMLElement | null;
-      const interactive = rawTarget?.closest<HTMLElement>("a, button");
-      const magnetic = rawTarget?.closest<HTMLElement>(".hero .magnetic") ?? null;
-
-      bubble.classList.toggle("is-interactive", Boolean(interactive));
+      const onHero = isInsideLandingHero(lastY);
+      const suppressForHeaderOrControl = isInsideHeader(rawTarget, lastY) || isInsideInteractive(rawTarget);
+      const magnetic = onHero ? rawTarget?.closest<HTMLElement>(".hero .magnetic") ?? null : null;
 
       if (lastMagnetic && lastMagnetic !== magnetic) {
         clearMagnetic();
@@ -156,19 +162,16 @@ export function CustomCursor({ renderNav, renderHero }: CustomCursorProps) {
         const dy = (event.clientY - (bounds.top + bounds.height / 2)) * 0.16;
         magnetic.style.setProperty("--magnetic-x", `${dx.toFixed(2)}px`);
         magnetic.style.setProperty("--magnetic-y", `${dy.toFixed(2)}px`);
-
-        const allReal = Array.from(document.querySelectorAll<HTMLElement>("main > .hero .magnetic"));
-        const idx = allReal.indexOf(magnetic);
-        if (idx !== -1) {
-          const cloned = world.querySelectorAll<HTMLElement>(".magnetic")[idx] ?? null;
-          if (cloned) {
-            lastClonedMagnetic = cloned;
-            cloned.style.setProperty("--magnetic-x", `${dx.toFixed(2)}px`);
-            cloned.style.setProperty("--magnetic-y", `${dy.toFixed(2)}px`);
-            cloned.classList.add("is-lens-hover");
-          }
-        }
       }
+
+      if (!onHero || suppressForHeaderOrControl) {
+        setVisibility(false);
+        bubble.classList.remove("is-interactive");
+        return;
+      }
+
+      scheduleRender();
+      bubble.classList.remove("is-interactive");
     };
 
     const onPointerDown = (event: PointerEvent) => {

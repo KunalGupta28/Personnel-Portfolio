@@ -141,32 +141,180 @@ export function ExperienceSection({ notify }: { notify: Notify }) {
   );
 }
 
+const CONTACT_EMAIL = "kunalgupta28k@gmail.com";
+const CONTACT_MAILTO = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Let’s Talk — AI / ML Opportunity")}`;
+const RESUME_PDF = "/assets/KunalGupta_Resume.pdf";
+
+const contactOrbitChips = [
+  { id: "c1", label: "MARIS · 94% GROUNDING", side: "left" as const, top: "17%" },
+  { id: "c2", label: "50K+ RECORDS", side: "right" as const, top: "21%" },
+];
+
 export function ContactSection({ notify }: { notify: Notify }) {
   const isClone = useIsLensClone();
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [copied, setCopied] = useState(false);
+
+  const handleMove = (event: React.MouseEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const nx = (event.clientX - rect.left) / rect.width - 0.5;
+    const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      x: Number((nx * 2).toFixed(3)),
+      y: Number((ny * 2).toFixed(3)),
+    });
+  };
+
+  const resetMove = () => setTilt({ x: 0, y: 0 });
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      notify(`Copied ${CONTACT_EMAIL} to clipboard`);
+      window.setTimeout(() => setCopied(false), 2400);
+    } catch {
+      notify(`Email: ${CONTACT_EMAIL}`);
+    }
+  };
+
   return (
-    <section className="contact-section section-pad" id={isClone ? undefined : "contact"} aria-labelledby={isClone ? undefined : "contact-heading"}>
-      <div className="contact-orbit" aria-hidden="true" />
-      <div className="container contact-content reveal">
-        <span className="eyebrow">Have a good problem to solve?</span>
-        <h2 id={isClone ? undefined : "contact-heading"}>Let’s build something<br /><em>that makes a difference.</em></h2>
-        <p>Open to AI/ML, Applied AI, and LLM engineering opportunities, internships, and thoughtful collaborations.</p>
-        <button className="button button-light magnetic" onClick={() => notify("Add your email address to activate this contact link.")}>Start a conversation <span>↗</span></button>
-        <span className="contact-footnote">THAPAR INSTITUTE · CLASS OF 2027</span>
+    <section
+      className="contact-finale"
+      id={isClone ? undefined : "contact"}
+      aria-labelledby={isClone ? undefined : "contact-heading"}
+      onMouseMove={handleMove}
+      onMouseLeave={resetMove}
+      style={
+        {
+          "--ct-px": tilt.x,
+          "--ct-py": tilt.y,
+        } as React.CSSProperties
+      }
+    >
+      {/* Atmospheric 3D backdrop */}
+      <div className="contact-3d-stage" aria-hidden="true">
+        <div className="contact-glow-core" />
+        <div className="contact-halo-ring contact-halo-ring--a" />
+        <div className="contact-halo-ring contact-halo-ring--b" />
+        {contactOrbitChips.map((chip) => (
+          <span
+            key={chip.id}
+            className={`contact-float-chip contact-float-chip--${chip.side}`}
+            style={{ top: chip.top }}
+          >
+            {chip.label}
+          </span>
+        ))}
+      </div>
+
+      <div className="hero-container contact-finale-inner">
+        {/* Left column: Pinned availability card + location / languages */}
+        <div className="contact-col-left">
+          <div className="sticky-note contact-pin-note">
+            <span className="sticky-pin" aria-hidden="true" />
+            <strong>Class of 2027 · Let’s build.</strong>
+            <span>Open to AI / ML, Data Science &amp; Analytics roles.</span>
+          </div>
+
+          <dl className="contact-meta-list">
+            <div className="contact-meta-item">
+              <dt>Location</dt>
+              <dd>Ludhiana &amp; Patiala, India — open to relocate &amp; remote teams</dd>
+            </div>
+            <div className="contact-meta-item">
+              <dt>Core Focus</dt>
+              <dd>LLMs, RAG Agents, PyTorch, SQL &amp; Power BI</dd>
+            </div>
+            <div className="contact-meta-item">
+              <dt>Languages</dt>
+              <dd>English (fluent), Hindi, Punjabi</dd>
+            </div>
+          </dl>
+        </div>
+
+        {/* Center: Layered depth typography + cutout portrait */}
+        <div className="contact-col-center">
+          <span className="contact-talk-back" aria-hidden="true">
+            Let’s talk
+          </span>
+          <img
+            className="contact-portrait"
+            src="/assets/kunal-portrait-cutout.png"
+            alt="Kunal Gupta"
+            loading="lazy"
+          />
+          <h2 id={isClone ? undefined : "contact-heading"} className="contact-talk-front">
+            Let’s <em>talk</em>
+          </h2>
+        </div>
+
+        {/* Right column: Flowing wave + action copy + Email & Resume PDF CTAs */}
+        <div className="contact-col-right">
+          <svg className="contact-wave-svg" viewBox="0 0 132 22" fill="none" aria-hidden="true">
+            <path
+              d="M3 11C12 3 21 3 30 11C39 19 48 19 57 11C66 3 75 3 84 11C93 19 102 19 111 11C118 5 124 5 129 11"
+              stroke="#E7B08E"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          <p className="contact-right-copy">
+            Tell me the problem your team wants solved. I’ll reply with how I’d architect and start.
+          </p>
+
+          <div className="contact-cta-row">
+            <a className="contact-btn-solid" href={CONTACT_MAILTO}>
+              Email me
+            </a>
+            <a className="contact-btn-glass" href={RESUME_PDF} target="_blank" rel="noreferrer">
+              Request my CV
+            </a>
+          </div>
+
+          <button
+            type="button"
+            className={`contact-quick-copy${copied ? " is-copied" : ""}`}
+            onClick={copyEmail}
+          >
+            <span>{CONTACT_EMAIL}</span>
+            <small>{copied ? "Copied ✓" : "Copy"}</small>
+          </button>
+        </div>
       </div>
     </section>
   );
 }
 
-export function Footer({ onFuturePage }: { onFuturePage: (name: string) => void }) {
+export function Footer(_props: { onFuturePage?: (name: string) => void }) {
   return (
-    <footer className="site-footer">
-      <div className="container footer-main">
-        <div className="footer-brand"><a className="footer-mark" href="#top">KG.</a><p>Applied AI, built with intention.</p></div>
-        <nav className="footer-links" aria-label="Footer navigation">
-          <a href="#about">ABOUT</a><a href="#work">WORK</a><a href="#skills">SKILLS</a><button onClick={() => onFuturePage("Experience")}>EXPERIENCE</button><a href="#contact">CONTACT</a>
+    <footer className="site-footer-minimal">
+      <div className="hero-container footer-minimal-inner">
+        <span className="footer-copy">© {new Date().getFullYear()} Kunal Gupta · Ludhiana &amp; Patiala, India</span>
+
+        <nav className="footer-minimal-links" aria-label="Profile and resume links">
+          <a href="https://github.com/KunalGupta28" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href="https://www.linkedin.com/in/kunal-gupta-28k" target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href="https://leetcode.com/u/Kunal_Gupta28a" target="_blank" rel="noreferrer">
+            LeetCode
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href={RESUME_PDF} target="_blank" rel="noreferrer">
+            Resume PDF
+          </a>
         </nav>
+
+        <a className="footer-top-link" href="#top">
+          Back to the top <span aria-hidden="true">↑</span>
+        </a>
       </div>
-      <div className="container footer-bottom"><span>© {new Date().getFullYear()} Kunal Gupta</span><a href="#top">Back to top <span>↑</span></a><span>MADE WITH CARE · INDIA</span></div>
     </footer>
   );
 }

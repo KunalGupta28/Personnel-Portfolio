@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { CustomCursor } from "./components/CustomCursor";
+import { CvSection } from "./components/CvSection";
+import { ExperienceEducationSection } from "./components/ExperienceEducationSection";
+import { FloatingDepthLayer } from "./components/FloatingDepthLayer";
 import { HeroSection } from "./components/HeroSection";
 import { Navigation } from "./components/Navigation";
+import { RolesSection } from "./components/RolesSection";
 import { ScrollProgress } from "./components/ScrollProgress";
-import { AboutSection, ContactSection, ExperienceSection, Footer } from "./components/Sections";
+import { ContactSection, Footer } from "./components/Sections";
 import { SkillsSection } from "./components/SkillsSection";
 import { WhatIDoSection } from "./components/WhatIDoSection";
 import { WorkSection } from "./components/WorkSection";
@@ -47,13 +51,15 @@ export default function App() {
       <LensCloneBoundary isClone={false}>
         <div id="top" />
         <Navigation onFuturePage={futureMessage} />
-        <main>
+        <main className="main-depth-canvas">
+          <FloatingDepthLayer />
           <HeroSection notify={notify} />
           <WhatIDoSection />
           <WorkSection />
           <SkillsSection />
-          <AboutSection />
-          <ExperienceSection notify={notify} />
+          <RolesSection />
+          <ExperienceEducationSection notify={notify} />
+          <CvSection notify={notify} />
           <ContactSection notify={notify} />
         </main>
         <Footer onFuturePage={futureMessage} />
