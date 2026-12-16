@@ -259,7 +259,6 @@ export function WhatIDoSection() {
       <div
         className="what-marquee what-seq"
         style={{ "--seq": "960ms" } as React.CSSProperties}
-        id={isClone ? undefined : "skills"}
         aria-label="Technology stack"
       >
         <div className="what-marquee-window">

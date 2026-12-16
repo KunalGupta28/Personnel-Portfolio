@@ -4,6 +4,7 @@ import { HeroSection } from "./components/HeroSection";
 import { Navigation } from "./components/Navigation";
 import { ScrollProgress } from "./components/ScrollProgress";
 import { AboutSection, ContactSection, ExperienceSection, Footer } from "./components/Sections";
+import { SkillsSection } from "./components/SkillsSection";
 import { WhatIDoSection } from "./components/WhatIDoSection";
 import { WorkSection } from "./components/WorkSection";
 import { LensCloneBoundary, LensStateProvider } from "./context/LensContext";
@@ -50,6 +51,7 @@ export default function App() {
           <HeroSection notify={notify} />
           <WhatIDoSection />
           <WorkSection />
+          <SkillsSection />
           <AboutSection />
           <ExperienceSection notify={notify} />
           <ContactSection notify={notify} />

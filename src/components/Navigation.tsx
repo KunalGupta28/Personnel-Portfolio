@@ -50,7 +50,7 @@ export function Navigation({ onFuturePage }: NavigationProps) {
 
   useEffect(() => {
     if (isClone) return;
-    const ids = ["about", "skills", "work", "experience", "contact"];
+    const ids = ["about", "work", "skills", "experience", "contact"];
     const targets = ids
       .map((id) => document.getElementById(id))
       .filter((node): node is HTMLElement => Boolean(node));
