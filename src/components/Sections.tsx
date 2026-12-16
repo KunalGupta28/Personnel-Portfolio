@@ -163,7 +163,7 @@ export function Footer({ onFuturePage }: { onFuturePage: (name: string) => void 
       <div className="container footer-main">
         <div className="footer-brand"><a className="footer-mark" href="#top">KG.</a><p>Applied AI, built with intention.</p></div>
         <nav className="footer-links" aria-label="Footer navigation">
-          <a href="#about">ABOUT</a><button onClick={() => onFuturePage("Work")}>WORK</button><a href="#skills">SKILLS</a><button onClick={() => onFuturePage("Experience")}>EXPERIENCE</button><a href="#contact">CONTACT</a>
+          <a href="#about">ABOUT</a><a href="#work">WORK</a><a href="#skills">SKILLS</a><button onClick={() => onFuturePage("Experience")}>EXPERIENCE</button><a href="#contact">CONTACT</a>
         </nav>
       </div>
       <div className="container footer-bottom"><span>© {new Date().getFullYear()} Kunal Gupta</span><a href="#top">Back to top <span>↑</span></a><span>MADE WITH CARE · INDIA</span></div>

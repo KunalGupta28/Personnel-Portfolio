@@ -14,7 +14,7 @@ const focusIndex = [
   { num: "04", label: "Production MLOps" },
 ];
 
-export function HeroSection({ notify }: { notify: Notify }) {
+export function HeroSection({ notify: _notify }: { notify: Notify }) {
   const isClone = useIsLensClone();
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -126,15 +126,14 @@ export function HeroSection({ notify }: { notify: Notify }) {
           </ul>
 
           <div className="hero-actions">
-            <button
-              type="button"
+            <a
               className="button button-light magnetic"
               data-cursor="Work"
-              onClick={() => notify("The Work page is coming in the next portfolio phase.")}
+              href="#work"
             >
               <span>Explore My Work</span>
               <span className="button-arrow" aria-hidden="true">↗</span>
-            </button>
+            </a>
 
             <a
               className="button button-outline magnetic"

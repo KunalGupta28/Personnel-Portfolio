@@ -5,7 +5,7 @@ type NavigationProps = { onFuturePage: (name: string) => void };
 
 const links = [
   { label: "About", href: "#about" },
-  { label: "Work", future: true },
+  { label: "Work", href: "#work" },
   { label: "Skills", href: "#skills" },
   { label: "Roles", future: true },
   { label: "Experience", href: "#experience" },
@@ -50,7 +50,7 @@ export function Navigation({ onFuturePage }: NavigationProps) {
 
   useEffect(() => {
     if (isClone) return;
-    const ids = ["about", "skills", "experience", "contact"];
+    const ids = ["about", "skills", "work", "experience", "contact"];
     const targets = ids
       .map((id) => document.getElementById(id))
       .filter((node): node is HTMLElement => Boolean(node));
